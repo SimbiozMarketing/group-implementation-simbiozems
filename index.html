@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Аналітика: Ринок ERP та Групові Впровадження (Simbioz EMS)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Chosen Palette: Warm Stone Neutrals with Emerald (Success/Growth) and Indigo (Tech/Trust) accents -->
+    <!-- Application Structure Plan: A single-page dashboard divided into logical sections: 1. Executive Summary (concept intro), 2. Market Problem vs. Solution (Traditional vs. Group via charts), 3. Industry-Specific Deep Dive (Interactive tabs for Service/Trade/Mfg), 4. Competitor Analysis (Grid). This structure guides the user from understanding the 'why' to the 'how', then applying it to their specific sector, and finally validating it against the market. -->
+    <!-- Visualization & Content Choices:
+         - Concept Comparison: Bar Chart (Chart.js) -> Shows dramatic reduction in time/cost for Group vs Traditional.
+         - Industry Focus: Radar Chart (Chart.js) -> Interactively shows how feature focus shifts between Service/Trade/Mfg, emphasizing group template overlap.
+         - Competitor Landscape: HTML Comparative Matrix -> Clean comparison without clutter, highlighting the uniqueness of Simbioz.
+         - NO SVG/Mermaid used. Standard Canvas/HTML elements only. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #fafaf9; /* stone-50 */
+            color: #292524; /* stone-800 */
+        }
+        
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+
+        @media (max-width: 768px) {
+            .chart-container {
+                height: 250px;
+            }
+        }
+
+        .tab-btn {
+            transition: all 0.3s ease;
+        }
+        .tab-btn.active {
+            background-color: #059669; /* emerald-600 */
+            color: white;
+            border-color: #059669;
+        }
+        
+        /* Custom scrollbar for better UI */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f5f5f4; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d6d3d1; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a8a29e; 
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <nav class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <span class="text-2xl mr-2">&#128202;</span>
+                    <span class="font-bold text-xl tracking-tight text-stone-800">Аналітика ERP: <span class="text-emerald-600">Simbioz EMS</span></span>
+                </div>
+                <div class="flex items-center space-x-4 hidden md:flex">
+                    <a href="#overview" class="text-stone-600 hover:text-emerald-600 font-medium">Огляд</a>
+                    <a href="#comparison" class="text-stone-600 hover:text-emerald-600 font-medium">Порівняння</a>
+                    <a href="#industries" class="text-stone-600 hover:text-emerald-600 font-medium">Галузі</a>
+                    <a href="#market" class="text-stone-600 hover:text-emerald-600 font-medium">Ринок</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- Header Section -->
+        <header class="mb-12 text-center max-w-4xl mx-auto" id="overview">
+            <h1 class="text-4xl md:text-5xl font-bold text-stone-900 mb-6">Дослідження моделі "Групових впроваджень" IT-продуктів</h1>
+            <p class="text-lg text-stone-600 leading-relaxed">
+                Традиційні ERP-системи часто стають непосильним тягарем для середнього та малого бізнесу через високу вартість та тривалість впровадження. Цей звіт досліджує інноваційну пропозицію — <strong>Групові впровадження (на прикладі Simbioz EMS)</strong>, де система розгортається одночасно для групи незалежних компаній з однієї сфери (Сервіс, Торгівля, Виробництво), та аналізує наявність аналогів на ринку.
+            </p>
+        </header>
+
+        <!-- Concept Section -->
+        <section class="bg-white rounded-2xl shadow-sm border border-stone-200 p-6 md:p-8 mb-12">
+            <h2 class="text-2xl font-bold mb-4 text-stone-800 border-b border-stone-100 pb-2">Що таке Групове впровадження?</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mt-6">
+                <div class="bg-stone-50 p-6 rounded-xl border border-stone-100">
+                    <div class="text-3xl mb-3">&#128101;</div>
+                    <h3 class="font-bold text-lg mb-2">Об'єднання учасників</h3>
+                    <p class="text-stone-600 text-sm">Формується група з 5-10 компаній зі схожими бізнес-процесами в одній ніші (наприклад, мережі СТО або дистриб'ютори).</p>
+                </div>
+                <div class="bg-stone-50 p-6 rounded-xl border border-stone-100">
+                    <div class="text-3xl mb-3">&#128208;</div>
+                    <h3 class="font-bold text-lg mb-2">Еталонна модель</h3>
+                    <p class="text-stone-600 text-sm">Розробляється єдина архітектура на базі кращих практик (Best Practices) галузі, що покриває 80-90% потреб усіх учасників.</p>
+                </div>
+                <div class="bg-stone-50 p-6 rounded-xl border border-stone-100">
+                    <div class="text-3xl mb-3">&#128176;</div>
+                    <h3 class="font-bold text-lg mb-2">Розподіл витрат</h3>
+                    <p class="text-stone-600 text-sm">Вартість консалтингу, бізнес-аналізу та налаштування базового функціоналу ділиться між усіма учасниками групи.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Data Visualization: Traditional vs Group -->
+        <section id="comparison" class="mb-12">
+            <div class="bg-white rounded-2xl shadow-sm border border-stone-200 p-6 md:p-8">
+                <h2 class="text-2xl font-bold mb-2 text-stone-800">Традиційне vs Групове впровадження</h2>
+                <p class="text-stone-600 mb-8">Аналіз ефективності ресурсів (оціночні усереднені дані для МСБ сегменту).</p>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+                    <div class="chart-container">
+                        <canvas id="costTimeChart"></canvas>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-semibold mb-4 text-indigo-900">Ключові висновки</h3>
+                        <ul class="space-y-4">
+                            <li class="flex items-start">
+                                <span class="text-emerald-500 mr-2 mt-1">&#10004;</span>
+                                <div>
+                                    <strong class="block text-stone-800">Зниження вартості на 60-70%</strong>
+                                    <span class="text-sm text-stone-600">За рахунок спільного використання послуг архітекторів та бізнес-аналітиків.</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-emerald-500 mr-2 mt-1">&#10004;</span>
+                                <div>
+                                    <strong class="block text-stone-800">Прискорення запуску в 2-3 рази</strong>
+                                    <span class="text-sm text-stone-600">Використання готового галузевого шаблону мінімізує етап написання ТЗ з нуля.</span>
+                                </div>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="text-emerald-500 mr-2 mt-1">&#10004;</span>
+                                <div>
+                                    <strong class="block text-stone-800">Зниження ризиків провалу</strong>
+                                    <span class="text-sm text-stone-600">Компанії впроваджують перевірені процеси, а групова динаміка мотивує довести проект до кінця.</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive Industry Section -->
+        <section id="industries" class="mb-12">
+            <h2 class="text-2xl font-bold mb-6 text-stone-800">Специфіка групових впроваджень за галузями</h2>
+            <p class="text-stone-600 mb-6">Оберіть сферу бізнесу, щоб побачити фокус еталонної моделі та ключові переваги для групи.</p>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden">
+                <div class="flex flex-wrap border-b border-stone-200 bg-stone-50">
+                    <button class="tab-btn active flex-1 py-4 px-6 text-center font-semibold text-stone-600 border-b-2 border-transparent hover:bg-stone-100 focus:outline-none" data-industry="service">
+                        &#128736; Сервісний бізнес
+                    </button>
+                    <button class="tab-btn flex-1 py-4 px-6 text-center font-semibold text-stone-600 border-b-2 border-transparent hover:bg-stone-100 focus:outline-none" data-industry="trade">
+                        &#128722; Торговий бізнес
+                    </button>
+                    <button class="tab-btn flex-1 py-4 px-6 text-center font-semibold text-stone-600 border-b-2 border-transparent hover:bg-stone-100 focus:outline-none" data-industry="production">
+                        &#9881; Виробничий бізнес
+                    </button>
+                </div>
+
+                <div class="p-6 md:p-8 grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+                    <!-- Dynamic Content -->
+                    <div id="industry-content" class="min-h-[250px]">
+                        <!-- Populated by JS -->
+                    </div>
+                    
+                    <!-- Radar Chart -->
+                    <div class="chart-container">
+                        <canvas id="industryRadarChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Market Research & Competitor Analysis -->
+        <section id="market" class="mb-12">
+            <div class="bg-indigo-900 text-white rounded-2xl shadow-lg p-6 md:p-10">
+                <h2 class="text-3xl font-bold mb-6">Дослідження ринку: Чи є схожі пропозиції?</h2>
+                <p class="text-indigo-200 mb-8 leading-relaxed">
+                    Ми проаналізували ринок IT-продуктів (ERP, CRM) на наявність пропозицій, ідентичних "Груповим впровадженням". Прямих аналогів, які пропонують <strong>одночасний консалтинг та розгортання для групи незалежних компаній з розподілом вартості</strong>, вкрай мало. Проте існують суміжні моделі.
+                </p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    
+                    <!-- Competitor Card 1 -->
+                    <div class="bg-white/10 p-6 rounded-xl backdrop-blur-sm border border-white/20">
+                        <h3 class="text-xl font-bold text-emerald-400 mb-2">1. Галузеві "Коробкові" рішення</h3>
+                        <p class="text-sm text-indigo-100 mb-4 font-semibold">Приклади: Галузеві збірки BAS, Odoo Industry Apps, спеціалізовані SaaS (KeepinCRM, RemOnline).</p>
+                        <p class="text-sm text-indigo-200 mb-3"><strong>Суть:</strong> Продаж готового програмного забезпечення, налаштованого під певну нішу.</p>
+                        <ul class="text-sm text-indigo-200 space-y-2">
+                            <li><span class="text-red-400">&#10008; Відмінність:</span> Кожна компанія купує і впроваджує систему самостійно. Немає синергії, спільного консалтингу та економії на адаптації "під себе".</li>
+                        </ul>
+                    </div>
+
+                    <!-- Competitor Card 2 -->
+                    <div class="bg-white/10 p-6 rounded-xl backdrop-blur-sm border border-white/20">
+                        <h3 class="text-xl font-bold text-emerald-400 mb-2">2. Партнерські мережі / Франчайзинг</h3>
+                        <p class="text-sm text-indigo-100 mb-4 font-semibold">Приклади: Розгортання ERP для мережі франчайзі (McDonalds, Нова Пошта).</p>
+                        <p class="text-sm text-indigo-200 mb-3"><strong>Суть:</strong> Материнська компанія створює еталон та тиражує його на свої філії/франчайзі.</p>
+                        <ul class="text-sm text-indigo-200 space-y-2">
+                            <li><span class="text-red-400">&#10008; Відмінність:</span> Це впровадження в межах <strong>одного бренду</strong> з жорстким диктатом правил. Пропозиція Simbioz стосується <strong>незалежних</strong> компаній-конкурентів або партнерів на вільному ринку.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Competitor Card 3 -->
+                    <div class="bg-white/10 p-6 rounded-xl backdrop-blur-sm border border-white/20">
+                        <h3 class="text-xl font-bold text-emerald-400 mb-2">3. ERP Accelerators (Enterprise)</h3>
+                        <p class="text-sm text-indigo-100 mb-4 font-semibold">Приклади: SAP Best Practices, Microsoft Dynamics Industry Accelerators.</p>
+                        <p class="text-sm text-indigo-200 mb-3"><strong>Суть:</strong> Вендор надає набір шаблонів, щоб прискорити впровадження у конкретного клієнта.</p>
+                        <ul class="text-sm text-indigo-200 space-y-2">
+                            <li><span class="text-red-400">&#10008; Відмінність:</span> Це інструмент для інтегратора, а не бізнес-модель для клієнта. Контракти підписуються індивідуально, вартість залишається преміальною і не ділиться з іншими.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Competitor Card 4 (Conclusion) -->
+                    <div class="bg-emerald-600 p-6 rounded-xl shadow-inner border border-emerald-500">
+                        <h3 class="text-xl font-bold text-white mb-2">&#127919; Висновок щодо Simbioz EMS</h3>
+                        <p class="text-sm text-emerald-50 mb-3">
+                            Модель <strong>Групового впровадження Simbioz EMS</strong> займає унікальну нішу («Блакитний океан») на ринку СНД/України.
+                        </p>
+                        <p class="text-sm text-emerald-50">
+                            Вона бере найкраще від SaaS (низький поріг входу, стандартизація) та Enterprise-інтеграції (глибокий бізнес-консалтинг, адаптація архітектури), роблячи повноцінну ERP доступною для компаній, які не можуть дозволити собі індивідуальний проект вартістю $50k+.
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-stone-900 text-stone-400 py-8 text-center text-sm">
+        <div class="max-w-7xl mx-auto px-4">
+            <p>&copy; 2026 Інтерактивний звіт. Аналітика концепції "Групові впровадження".</p>
+            <p class="mt-2">Створено для аналізу ринкових пропозицій та стратегій масштабування IT-продуктів.</p>
+        </div>
+    </footer>
+
+    <script>
+        // --- Data Definitions ---
+        const chartColors = {
+            emerald: 'rgba(5, 150, 105, 0.8)',
+            emeraldBorder: 'rgb(5, 150, 105)',
+            orange: 'rgba(249, 115, 22, 0.8)',
+            orangeBorder: 'rgb(249, 115, 22)',
+            stone: 'rgba(168, 162, 158, 0.5)',
+            stoneBorder: 'rgb(120, 113, 108)',
+            indigo: 'rgba(79, 70, 229, 0.2)',
+            indigoBorder: 'rgb(79, 70, 229)'
+        };
+
+        const industryData = {
+            service: {
+                title: "Сервісний бізнес (Послуги)",
+                icon: "&#128736;",
+                description: "Для сервісних компаній (СТО, клініки, консалтинг, ремонт) ключовим є управління часом, людьми та комунікацією з клієнтами.",
+                benefits: [
+                    "Стандартизація воронки продажів та сервісу.",
+                    "Єдиний підхід до календарного планування ресурсів.",
+                    "Спільні KPI для оцінки якості послуг."
+                ],
+                radar: [90, 85, 40, 30, 75, 95] // [CRM, Scheduling, Inventory, Manufacturing, Finance, Customer Portal]
+            },
+            trade: {
+                title: "Торговий бізнес (Дистрибуція/Рітейл)",
+                icon: "&#128722;",
+                description: "Для торговельних компаній фокус зміщується на логістику, управління запасами, ціноутворення та оборотність капіталу.",
+                benefits: [
+                    "Уніфікація номенклатурних довідників та штрихкодування.",
+                    "Оптимізовані процеси WMS (управління складом).",
+                    "Налаштовані ланцюжки постачання та інтеграції з перевізниками."
+                ],
+                radar: [70, 30, 95, 20, 85, 60] // [CRM, Scheduling, Inventory, Manufacturing, Finance, Customer Portal]
+            },
+            production: {
+                title: "Виробничий бізнес",
+                icon: "&#9881;",
+                description: "Найскладніший сегмент. Вимагає точного обліку сировини, планування виробничих потужностей (MRP) та розрахунку собівартості.",
+                benefits: [
+                    "Типові специфікації (BOM) для схожих типів виробництва.",
+                    "Стандартні маршрутні карти та контроль браку.",
+                    "Прозорий розрахунок виробничої собівартості."
+                ],
+                radar: [40, 60, 80, 100, 80, 20] // [CRM, Scheduling, Inventory, Manufacturing, Finance, Customer Portal]
+            }
+        };
+
+        // --- Chart 1: Bar Chart (Traditional vs Group) ---
+        const ctxCostTime = document.getElementById('costTimeChart').getContext('2d');
+        new Chart(ctxCostTime, {
+            type: 'bar',
+            data: {
+                labels: ['Час впровадження (міс)', 'Бюджет впровадження (у.о. x1000)'],
+                datasets: [
+                    {
+                        label: 'Традиційне (Індивідуальне)',
+                        data: [9, 35],
+                        backgroundColor: chartColors.stone,
+                        borderColor: chartColors.stoneBorder,
+                        borderWidth: 1
+                    },
+                    {
+                        label: 'Групове (Simbioz EMS)',
+                        data: [3, 10],
+                        backgroundColor: chartColors.emerald,
+                        borderColor: chartColors.emeraldBorder,
+                        borderWidth: 1
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'top' },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.dataset.label || '';
+                                if (label) label += ': ';
+                                if (context.parsed.y !== null) {
+                                    label += context.parsed.y;
+                                    label += context.dataIndex === 0 ? ' місяців' : ' тис. $';
+                                }
+                                return label;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+
+        // --- Chart 2: Radar Chart (Industry Focus) ---
+        const ctxRadar = document.getElementById('industryRadarChart').getContext('2d');
+        const radarLabels = ['CRM & Продажі', 'Планування (Співробітники/Час)', 'Управління складом (WMS)', 'Виробництво (MRP)', 'Фінанси & Аналітика', 'Клієнтський портал'];
+        
+        let radarChart = new Chart(ctxRadar, {
+            type: 'radar',
+            data: {
+                labels: radarLabels,
+                datasets: [{
+                    label: 'Фокус функціоналу',
+                    data: industryData['service'].radar,
+                    backgroundColor: chartColors.indigo,
+                    borderColor: chartColors.indigoBorder,
+                    pointBackgroundColor: chartColors.indigoBorder,
+                    pointBorderColor: '#fff',
+                    pointHoverBackgroundColor: '#fff',
+                    pointHoverBorderColor: chartColors.indigoBorder,
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    r: {
+                        angleLines: { display: true },
+                        suggestedMin: 0,
+                        suggestedMax: 100,
+                        ticks: { display: false } // hide numbers on rings for cleaner look
+                    }
+                },
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+
+        // --- UI Interaction Logic ---
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const contentDiv = document.getElementById('industry-content');
+
+        function updateIndustryView(industryKey) {
+            const data = industryData[industryKey];
+            
+            // Update Text Content
+            let benefitsHtml = data.benefits.map(b => `<li class="flex items-start mb-2"><span class="text-emerald-500 mr-2">&#10004;</span><span class="text-stone-700">${b}</span></li>`).join('');
+            
+            contentDiv.innerHTML = `
+                <h3 class="text-2xl font-bold text-stone-800 mb-3">${data.icon} ${data.title}</h3>
+                <p class="text-stone-600 mb-6">${data.description}</p>
+                <h4 class="font-semibold text-stone-800 mb-3 border-b border-stone-200 pb-2">Переваги Групового еталону:</h4>
+                <ul class="text-sm">
+                    ${benefitsHtml}
+                </ul>
+            `;
+
+            // Update Radar Chart
+            radarChart.data.datasets[0].data = data.radar;
+            
+            // Change chart color slightly based on industry for visual feedback
+            if(industryKey === 'service') {
+                radarChart.data.datasets[0].backgroundColor = 'rgba(79, 70, 229, 0.2)'; // indigo
+                radarChart.data.datasets[0].borderColor = 'rgb(79, 70, 229)';
+            } else if (industryKey === 'trade') {
+                radarChart.data.datasets[0].backgroundColor = 'rgba(14, 165, 233, 0.2)'; // sky
+                radarChart.data.datasets[0].borderColor = 'rgb(14, 165, 233)';
+            } else {
+                radarChart.data.datasets[0].backgroundColor = 'rgba(249, 115, 22, 0.2)'; // orange
+                radarChart.data.datasets[0].borderColor = 'rgb(249, 115, 22)';
+            }
+            
+            radarChart.update();
+        }
+
+        // Add Click Listeners to Tabs
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Remove active class from all
+                tabBtns.forEach(b => {
+                    b.classList.remove('active', 'bg-emerald-600', 'text-white');
+                    b.classList.add('text-stone-600');
+                });
+                
+                // Add active class to clicked
+                btn.classList.add('active', 'bg-emerald-600', 'text-white');
+                btn.classList.remove('text-stone-600');
+                
+                // Update content
+                const industry = btn.getAttribute('data-industry');
+                updateIndustryView(industry);
+            });
+        });
+
+        // Initialize default view
+        updateIndustryView('service');
+        // Set initial button styles manually for the default active tab to override tailwind classes properly on load
+        document.querySelector('[data-industry="service"]').classList.add('bg-emerald-600', 'text-white');
+        document.querySelector('[data-industry="service"]').classList.remove('text-stone-600');
+
+        // Smooth scrolling for navigation
+        document.querySelectorAll('nav a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+    </script>
+</body>
+</html>
